@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from .decoders import DecoderInput, run_decoder
 from .protocols import ModeSDecoder
 
-ENGINE_VERSION = '1.9.0rc1'
+ENGINE_VERSION = '2.0.0rc1'
 
 
 class DecoderRegistry:

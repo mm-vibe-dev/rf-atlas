@@ -61,3 +61,15 @@ fields. Raw frame bytes may themselves contain identifiers and message content,
 even when parsed identifier retention is off. A missing raw frame is shown as
 withheld or unavailable, rather than fabricated from IQ samples. Changing these
 preferences affects future results; it does not erase already retained data.
+
+## Checksummed 2.0 prerelease installation
+
+Download the Windows scripts and wheel from the 2.0.0rc1 prerelease and compare
+both with its SHA256SUMS. The scripts also support automatic wheel retrieval.
+For a local wheel, pass `-Wheel`, `-Sha256`, `-Version 2.0.0rc1` and optionally
+`-Shortcuts` to install.ps1. Desktop and Start menu shortcuts are created only
+when they do not belong to another installation. Upgrade/repair accept the same
+shortcut switch. Uninstall removes only shortcuts targeting that marked app
+directory and preserves the separate private runtime. The immutable 1.9.0rc1
+scripts retain their known automatic-manifest limitation; use their local-wheel
+path or the newer version. No driver or system changes are performed.

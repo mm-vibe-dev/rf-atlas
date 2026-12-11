@@ -101,3 +101,6 @@ tools/*
 !docs/discovery-1.9.md
 !tools/browser_smoke.py
 !tools/benchmark_release19.py
+!tools/benchmark_release20.py
+
+!docs/discovery-2.0.md

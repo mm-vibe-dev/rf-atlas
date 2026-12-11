@@ -46,7 +46,7 @@ def private_result(result, *, retain_frames=False, retain_identifiers=False):
     # Symbol candidates can contain payload and identifiers just like raw bytes.
     if not retain_frames:
         for candidate in saved.get('demodulation_candidates',[]):
-            for key in ('symbols','candidate_bits','relative_reliability'):candidate.pop(key,None)
+            for key in ('symbols','candidate_bits','relative_reliability','recovered_bits'):candidate.pop(key,None)
     for message in saved.get('messages',[]):
         if not retain_identifiers:message['fields']={}
         if not retain_frames:message.pop('raw_hex',None)

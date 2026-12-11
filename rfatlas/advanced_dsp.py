@@ -137,7 +137,8 @@ def characterize_structure(iq,sample_rate,analysis,metadata=None,*,level='deep',
     x=validate_iq(iq,sample_rate);raw=analysis['features'];metadata=metadata or {}
     scale=max(float(np.max(abs(x.real))),float(np.max(abs(x.imag))))
     if scale:x/=scale
-    f,p=signal.welch(x,fs=sample_rate,nperseg=min(2048,len(x)),return_onesided=False)
+    from .spectral import welch_complex
+    f,p=welch_complex(x,sample_rate,nperseg=min(2048,len(x)),cancel_event=cancel_event)
     p=np.maximum(p,1e-30);prob=p/p.sum()
     entropy=float(-np.sum(prob*np.log(prob))/np.log(len(prob)))
     neg=float(p[f<0].sum());pos=float(p[f>0].sum())

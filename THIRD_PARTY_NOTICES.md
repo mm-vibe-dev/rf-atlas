@@ -9,3 +9,5 @@ NumPy and SciPy are separately installed dependencies, primarily BSD licensed wi
 RTL-SDR command-line tools, rtl_433 and DSD-FME are optional operator-installed programs, invoked as external processes on managed samples. Their binaries, drivers and source are not distributed here. Review the exact external distribution's GPL and component notices before redistribution. RF Atlas does not install USB drivers.
 
 No liquid-dsp, GNU Radio, TorchSig, Hugging Face model code, downloaded checkpoints, cnn-rtlsdr source, RF datasets or sigint artwork are bundled. Research links do not grant reuse permission. The optional CPU ridge model uses original synthetic waveforms and non-executable JSON parameters; training and inference need only the existing NumPy/SciPy dependencies.
+
+The 2.0 random Fourier expansion, balanced ridge implementation, batched Welch calculation and APRS numeric parser are original project code under MIT. Protocol specifications are cited for interoperability; no specification text, external decoder source, real RF dataset or model checkpoint is bundled.

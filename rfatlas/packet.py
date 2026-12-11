@@ -13,7 +13,12 @@ from .decoders import DecoderEvidence, DecoderInput, RecoveredFrame
 
 
 def parsed_ax25(frame):
-    """Parse validated address fields, without interpreting application text."""
+    """Validated addresses and a strict APRS numeric telemetry subset.
+
+    APRS 1.0.1 chapter 13: https://www.aprs.org/doc/APRS101.PDF
+    Comments, parameter messages, positions and arbitrary text are excluded.
+    Raw channel values have no inferred units or calibration.
+    """
     count = _ui_structure(frame)
     if count is None or ax25_fcs(frame[:-2]) != int.from_bytes(frame[-2:], 'little'):
         raise ValueError('Parsed AX.25 fields require valid structure and FCS')
@@ -23,9 +28,17 @@ def parsed_ax25(frame):
         callsign = bytes(c >> 1 for c in address[:6]).decode('ascii').rstrip()
         ssid = (address[6] >> 1) & 15
         addresses.append(callsign + (f'-{ssid}' if ssid else ''))
-    return {'source': addresses[1], 'destination': addresses[0],
+    fields = {'source': addresses[1], 'destination': addresses[0],
             'address_count': count, 'control': 'UI', 'pid': 'no-layer-3',
-            'information_bytes': len(frame) - count*7 - 4, 'category': 'amateur-station'}
+              'information_bytes': len(frame) - count*7 - 4, 'category': 'amateur-station'}
+    payload=frame[count*7+2:-2]
+    import re
+    match=re.fullmatch(rb'T#([0-9]{3}),([0-9]{3}),([0-9]{3}),([0-9]{3}),([0-9]{3}),([0-9]{3}),([01]{8})(?:[ -~]{0,128})?',payload)
+    if match and all(int(match[k])<=255 for k in range(2,7)):
+        fields.update(application='APRS_NUMERIC_TELEMETRY',telemetry_sequence=int(match[1]),
+                      digital_channels=match[7].decode('ascii'),telemetry_units='RAW_UNCALIBRATED')
+        fields.update({f'analog_channel_{k-1}':int(match[k]) for k in range(2,7)})
+    return fields
 
 
 def ax25_fcs(data: bytes) -> int:
@@ -67,7 +80,7 @@ def _ui_structure(frame):
 
 class AX25AFSK1200Decoder:
     name = 'native-ax25-afsk1200-ui'
-    version = '1.0.0'
+    version = '1.1.0'
     capabilities = {
         'protocols': ['AX.25'], 'modulations': ['AFSK', 'NFM', '2FSK'],
         'frequency_hint_hz': (130000000,175000000),

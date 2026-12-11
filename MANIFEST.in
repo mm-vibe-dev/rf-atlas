@@ -41,7 +41,9 @@ include tools/evaluate_advanced.py tools/inventory_dataset.py tools/experiment_s
 include tools/evaluate_investigation.py docs/investigation-1.7rc2.md
 include THIRD_PARTY_NOTICES.md RELEASE_NOTES.md
 include docs/discovery-1.8.md docs/discovery-1.9.md tools/browser_smoke.py
-include tools/benchmark_release19.py
+include tools/benchmark_release19.py tools/benchmark_release20.py
 recursive-include scripts *.ps1
 recursive-include website *.html *.css
 recursive-include .github *.yml *.md
+
+include CHANGELOG.md docs/discovery-2.0.md

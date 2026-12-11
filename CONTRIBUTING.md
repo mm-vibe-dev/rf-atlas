@@ -11,3 +11,17 @@ Keep receiver work bounded, cancellable and under the shared RTL lock. Do not tr
 ML changes must document representation, checksum, training groups, validation selection and a frozen evaluation split. Report abstentions, per-class failures and real receiver limitations. Never tune on a holdout and then call it unseen. Changes to privacy defaults require explicit review.
 
 Pull requests should describe the concrete problem, resulting behavior, validation and limitations. Contributions must be original or have compatible, documented permission and preserved notices.
+
+For 2.0 changes, preserve both safe JSON model contracts. Nonlinear training uses
+fixed original random features and CPU ridge heads, never executable model
+objects. Freeze train/validation/test source groups before selection and report
+quality-gate and confidence abstentions separately. The 17 historical RF
+references are a regression set, not a fresh field holdout.
+
+Demodulator outputs must retain mapping, unresolved ambiguity, source checksum,
+timing basis and version. Relative distance margins are not calibrated LLRs.
+Every newly added bit or symbol array must be removed by frame-retention-off
+filtering. FEC never bypasses a protocol CRC. Message parsers accept only the
+selected integrity-validated frame type and return bounded scalar fields; do
+not retain arbitrary comments or application text. Include independent positive
+and negative IQ-to-message fixtures and validate both source and installed wheel.

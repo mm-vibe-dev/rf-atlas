@@ -1,7 +1,7 @@
 param(
     [string]$Wheel,
     [string]$Sha256,
-    [string]$Version = '1.9.0rc1',
+    [string]$Version = '2.0.0rc1',
     [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'RFAtlasApp'),
     [switch]$Shortcuts
 )
@@ -47,11 +47,22 @@ try {
     Set-Content -LiteralPath (Join-Path $appRoot 'active.txt') -Value $slot
     if ($Shortcuts) {
         $shell = New-Object -ComObject WScript.Shell
-        $shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'RF Atlas.lnk'))
-        $shortcut.TargetPath = (Join-Path $venv 'Scripts\rf-atlas.exe')
-        $shortcut.Arguments = 'app --open-browser'
-        $shortcut.WorkingDirectory = $appRoot
-        $shortcut.Save()
+        foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+            $shortcutPath = Join-Path $folder 'RF Atlas.lnk'
+            if (Test-Path -LiteralPath $shortcutPath) {
+                $existing = $shell.CreateShortcut($shortcutPath)
+                $existingTarget = [IO.Path]::GetFullPath($existing.TargetPath)
+                if (-not $existingTarget.StartsWith($appRoot.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) {
+                    Write-Warning 'Preserving RF Atlas shortcut belonging to another installation'
+                    continue
+                }
+            }
+            $shortcut = $shell.CreateShortcut($shortcutPath)
+            $shortcut.TargetPath = (Join-Path $venv 'Scripts\rf-atlas.exe')
+            $shortcut.Arguments = 'app --open-browser'
+            $shortcut.WorkingDirectory = $appRoot
+            $shortcut.Save()
+        }
     }
     Write-Output "Installed RF Atlas $Version. Launch with $appRoot\launch.ps1. Existing runtime data was preserved."
 } finally {

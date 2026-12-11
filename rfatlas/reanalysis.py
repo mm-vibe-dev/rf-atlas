@@ -25,7 +25,7 @@ def algorithm_key(registry,backend='dsp',model_path=None):
     files=['recognition.py','advanced_dsp.py','engine.py','features.py','recovery.py','activity.py','iq.py','identification.py','deep_investigation.py','characterization.py','analog.py','dmr.py','ais.py','rds.py','packet.py','pocsag.py','protocols.py','external_decoders.py','dsd.py','ml.py','pipeline.py','reanalysis.py']
     if backend=='rfai':files.append('rfai.py')
     files.append('investigation_feedback.py')
-    files.extend(['ai.py','demodulation.py','messages.py','fec.py'])
+    files.extend(['ai.py','demodulation.py','messages.py','fec.py','spectral.py'])
     feedback=sorted(name for name,values in registry.feedback.items() if values.get('verified_runs',0)>=3)
     payload=dict(engine=ENGINE_VERSION,backend=backend,routing_feedback=feedback,files={n:hashlib.sha256((Path(__file__).parent/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for n in files},decoders=registry.describe())
     if registry.ai_model is not None:

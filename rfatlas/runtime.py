@@ -18,6 +18,7 @@ from .diagnostics import atomic_json, read_spectra, noise_model
 from .hardware import RTLBackend, RTL_V4L_GAINS, gain_value
 from .platforms import WindowsJob
 from .scanner import ScannerController
+from .receiver_health import ReceiverHealth
 
 DEFAULT_SETTINGS = dict(startup_auto=False, restore_auto=True, retain_frames=False,
                         retain_identifiers=False, local_alerts=False, ai_enabled=False, mode='smart')
@@ -84,13 +85,14 @@ class LiveTuner:
         self._settings = tuner_settings({})
         self._rows = deque(maxlen=32)
         self._sequence = 0
+        self.health=ReceiverHealth(timeout=25,recovery_budget=0)
 
     def status(self):
         with self._mutex:
             return dict(active=bool(self._thread and self._thread.is_alive()), status=self._state,
                         error=self._error, settings=dict(self._settings), sequence=self._sequence,
                         latest=copy.deepcopy(self._rows[-1]) if self._rows else None,
-                        waterfall=copy.deepcopy(list(self._rows)))
+                        waterfall=copy.deepcopy(list(self._rows)),acquisition_health=self.health.snapshot())
 
     def _kill(self):
         with self._mutex:
@@ -116,6 +118,7 @@ class LiveTuner:
         with self._mutex:
             self._thread = None
             self._state = 'stopped'
+            self.health.stop()
         return self.status()
 
     def start(self, params):
@@ -127,6 +130,7 @@ class LiveTuner:
             self._rows.clear()
             self._error = None
             self._state = 'starting'
+            self.health.reset();self.health.opening()
             self._stop.clear(); self._ready.clear()
             self._thread = threading.Thread(target=self._run, args=(executable,), daemon=True, name='rf-atlas-live-tuner')
             self._thread.start()
@@ -142,7 +146,7 @@ class LiveTuner:
         try:
             directory.mkdir(parents=True, exist_ok=True)
             with self.backend.lock(), tempfile.TemporaryDirectory(prefix='tuner-', dir=directory) as temporary:
-                self._state = 'receiving'; self._ready.set()
+                self._state = 'opened_unverified'; self._ready.set()
                 path = Path(temporary) / 'spectrum.csv'
                 while not self._stop.is_set():
                     s = self._settings
@@ -167,6 +171,7 @@ class LiveTuner:
                                     self._job.close(); self._job=None; self._process=None
                                     raise
                             process = self._process
+                            self.health.opened()
                         try:
                             code = process.wait(timeout=s['integration_s'] + 15)
                         except subprocess.TimeoutExpired:
@@ -176,6 +181,7 @@ class LiveTuner:
                             with self._mutex:
                                 if self._job: self._job.close()
                                 self._job = None; self._process = None
+                                self.health.process_exited()
                         if self._stop.is_set(): break
                         if code != 0 or not path.is_file() or path.stat().st_size > 4*1024*1024:
                             raise RuntimeError('Receiver acquisition failed; check connection and existing SDR tools')
@@ -213,17 +219,21 @@ class LiveTuner:
                             coverage_start_hz=ordered[0]['low'],coverage_stop_hz=cursor)
                         with self._mutex:
                             self._rows.append(latest); self._sequence += 1
+                            self.health.delivery(path.stat().st_size,None,kind='SPECTRUM')
+                            self._state='receiving'
                     path.unlink(missing_ok=True)
                     self._stop.wait(.1)
         except Exception:
             with self._mutex:
                 self._state = 'failed'
+                self.health.failed()
                 self._error = 'Receiver unavailable or acquisition failed. Check connection, tool paths and other receiver applications.'
         finally:
             self._kill()
             with self._mutex:
                 if self._job: self._job.close()
                 self._job=None; self._process=None
+                self.health.cleanup()
             self._ready.set()
 
 
@@ -256,12 +266,20 @@ class RuntimeSupervisor:
     def status(self):
         with self._lock:
             tuner=self.tuner.status(); survey=self.survey.status(); scanner=self.scanner.status(); monitor=self.monitor.status(include_waterfall=False)
-            if tuner['latest'] and tuner['active']:
+            if tuner['latest'] and tuner['active'] and tuner.get('acquisition_health',{}).get('sample_delivery_verified'):
                 self.receiver.update(status='available',sample_delivery_verified=True); self.receiver.pop('error',None)
-            if monitor['latest'] and monitor['active']:
+            if monitor['latest'] and monitor['active'] and monitor.get('acquisition_health',{}).get('sample_delivery_verified'):
                 self.receiver.update(status='available',sample_delivery_verified=True); self.receiver.pop('error',None)
-            if tuner['status']=='failed': self.receiver.update(status='unavailable',error=tuner['error'])
-            if monitor['status']=='failed': self.receiver.update(status='unavailable',error=monitor['error'])
+            if tuner['status']=='failed': self.receiver.update(status='unavailable',sample_delivery_verified=False,error=tuner['error'])
+            if monitor['status']=='failed': self.receiver.update(status='unavailable',sample_delivery_verified=False,error=monitor['error'])
+            owner=monitor if monitor['active'] else tuner if tuner['active'] else None
+            if owner and owner.get('acquisition_health'):
+                self.receiver.update(health=owner['acquisition_health'],sample_delivery_verified=owner['acquisition_health']['sample_delivery_verified'])
+                if not owner['acquisition_health']['sample_delivery_verified']:self.receiver['status']=owner['acquisition_health']['state'].lower()
+            else:
+                self.receiver['sample_delivery_verified']=False
+                self.receiver.pop('health',None)
+                if survey['active'] or scanner['active']:self.receiver['status']='acquiring_unverified'
             from . import __version__
             from .ai import status as ai_status
             return dict(scanner,version=__version__,started=self.started,uptime_s=time.monotonic()-self._started_clock,scanner=scanner, monitor=monitor, mode='investigate' if self.deep.status()['active'] else 'monitor' if monitor['active'] else 'tuner' if tuner['active'] else 'survey' if survey['active'] or scanner['active'] else 'idle',

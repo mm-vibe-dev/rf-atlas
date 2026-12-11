@@ -1,13 +1,39 @@
-# RF Atlas 1.9.0rc1
+# RF Atlas 2.0.0rc1
 
-Experimental prerelease by mm-vibe-dev. Adds opt-in CPU RF inference, selected bounded digital bit hypotheses, common validated frame/message metadata, explicit DMR FEC diagnostics, sanitized actual-sample doctor checks and user-scope Windows installation scripts. DSP remains the default; existing verified protocol evidence is preserved.
+**Experimental prerelease — stable 2.0 gates are not met.**
 
-The optional synthetic-trained model scored 62.5% family accuracy on the synthetic holdout but 0% on the narrow 17-recording historical RF reference, versus DSP's 70.6%. It is unsuitable for promotion over DSP. Scores are uncalibrated and cannot verify a protocol. Models are generated locally; no external checkpoint is bundled.
+Delivery-based health now distinguishes opened hardware from fresh samples,
+revokes stale status and allows one bounded monitor restart after owned-child
+cleanup. Acquisition/audio diagnostics are integrated into the existing monitor.
+Concurrent stop and inherited healthy-status races are fixed.
 
-The Windows receiver currently opens but returns zero samples. Recovery, new live audio/protocol reception and endurance are unverified. Software regression and generated fixtures cannot establish hardware recovery. See docs/discovery-1.9.md for measured limits and interpretation.
+Digital diagnostics add signed relative bit margins, timing/provenance records,
+bounded clock search and selected noncoherent GFSK/GMSK fixture paths. APRS
+numeric telemetry parsing requires valid AX.25 structure and FCS and excludes
+comments and arbitrary text. New AX.25/APRS and RDS tests exercise IQ through
+integrity checks to structured message fields. DMR FEC still requires CRC.
 
-Verify artifacts against SHA256SUMS. The Windows scripts archive contains install, launch, upgrade, repair and uninstall scripts; Python 3.11+ is required. Drivers and system settings are not modified. Existing runtime data remains separate. Ubuntu installs use isolated wheels or pipx. No PyPI package availability is claimed.
+An optional original nonlinear CPU model improved a frozen synthetic holdout
+from 60.65% to 80.09% family accuracy with unchanged rejection gates. It abstained
+on all 17 historical RF references. DSP remains the default and AI remains off.
+The original ridge model is preserved and compatible. Optimized structural Welch
+processing matches SciPy and fixes the observed incomplete-feature deadline
+rejections, but real RF generalization remains unmet.
 
-Original source is MIT licensed; bundled uPlot notices are preserved. External SDR binaries, drivers, RF recordings, private databases, decoded identifiers and downloaded model checkpoints are excluded. The prepared website is not advertised as live until Pages deployment is verified.
+Earlier Windows VM probes returned zero data through standalone, wrapper,
+managed-monitor and scheduled-spectrum paths. The latest bounded recheck reports
+“No supported devices found” and again delivers zero bytes. Root cause is unestablished; no
+driver, DLL, USB or VM changes were made. Physical endurance, fresh live protocol
+reception and live listening remain blocked. Synthetic fixtures and hosted CI
+cannot establish receiver recovery.
 
-Known Windows scripts archive limitation: automatic manifest retrieval can return binary content in PowerShell and reject the checksum entry. Download the release wheel and SHA256SUMS, verify their matching SHA256, then supply `-Wheel`, `-Sha256` and `-Version 1.9.0rc1` explicitly. This path was tested with the published wheel and scripts. The current source installer fixes automatic retrieval by reading the downloaded manifest as UTF-8; the published tag and assets are preserved. Documentation is live at https://mm-vibe-dev.github.io/rf-atlas/.
+Explore, Signals and Settings remain the main navigation. Message fields and
+advanced bit diagnostics stay within signal detail. Retention defaults remain
+off. Windows scripts add desktop/Start menu shortcut lifecycle handling and the
+UTF-8 manifest download fix. Private runtime files and immutable 1.9 assets are
+preserved. No PyPI availability is claimed.
+
+See [measured scope](https://github.com/mm-vibe-dev/rf-atlas/blob/main/docs/discovery-2.0.md)
+and [documentation](https://mm-vibe-dev.github.io/rf-atlas/). Validate every download
+against this release's SHA256SUMS. No private RF, database, local model weights,
+credentials or private development ancestry are included.

@@ -73,7 +73,7 @@ class Release19Tests(unittest.TestCase):
                 self.assertLessEqual(len(result['candidate_bits']),4096)
 
     def test_demodulation_invalid_and_privacy(self):
-        with self.assertRaises(ValueError):demodulate(np.zeros(4096,complex),48000,'GMSK',1200)
+        with self.assertRaises(ValueError):demodulate(np.zeros(4096,complex),48000,'QAM16',1200)
         with self.assertRaises(ValueError):demodulate(np.zeros(4096,complex),48000,'QPSK',20000)
         source=dict(demodulation_candidates=[dict(symbols=[1],candidate_bits=[1],relative_reliability=[.1])],messages=[dict(fields={'source':'PRIVATE'},raw_hex='AA')])
         private=private_result(source)

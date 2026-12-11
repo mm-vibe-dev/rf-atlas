@@ -228,7 +228,7 @@ class CatalogView:
             feedback=history(db)
         deep=_json_value(latest[0]).get('deep_investigation') if latest else None
         latest_result=_json_value(latest[0]) if latest else {}
-        return {'messages':latest_result.get('messages',[]),'ml_analysis':latest_result.get('ml_analysis'),'investigation_feedback':feedback,'deep_investigation':deep,'observation_summary':observation_history(observations),'analysis_status':analysis_status,'similar_signals':similar_signals,'annotations':annotation,'signal': display_signal, 'observations': observations,
+        return {'demodulation_candidates':latest_result.get('demodulation_candidates',[])[:1],'messages':latest_result.get('messages',[]),'ml_analysis':latest_result.get('ml_analysis'),'investigation_feedback':feedback,'deep_investigation':deep,'observation_summary':observation_history(observations),'analysis_status':analysis_status,'similar_signals':similar_signals,'annotations':annotation,'signal': display_signal, 'observations': observations,
                 'classifications': classifications, 'events': events, 'recordings': captures,
                 'investigations': jobs, 'associated_entities':associated, 'fingerprint':fingerprint}
 

@@ -6,7 +6,7 @@ import numpy as np
 from scipy import signal
 from .engine import classify as frozen_classify
 
-VERSION='rf-dsp-1.9.0rc1'
+VERSION='rf-dsp-2.0.0rc1'
 
 
 def multiplex_support(features):

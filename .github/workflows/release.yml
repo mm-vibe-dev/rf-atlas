@@ -38,6 +38,11 @@ jobs:
           (root/'dist/SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in files))
           (root/'release-version.txt').write_text(version)
           PY
+      - name: Audit built artifacts
+        run: |
+          for artifact in dist/*.whl dist/*.tar.gz dist/*.zip; do
+            python tools/release_check.py --archive "$artifact"
+          done
       - name: Publish immutable prerelease
         env:
           GH_TOKEN: ${{ github.token }}
@@ -49,4 +54,4 @@ jobs:
             echo 'Release already exists; no assets or tags replaced.'
             exit 0
           fi
-          gh release create "v$version" dist/* --target "$RELEASE_HEAD" --prerelease --title "RF Atlas $version" --notes-file RELEASE_NOTES.md
+          gh release create "v$version" dist/* --target "$RELEASE_HEAD" --prerelease --latest=false --title "RF Atlas $version" --notes-file RELEASE_NOTES.md

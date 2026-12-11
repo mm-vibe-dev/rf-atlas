@@ -23,6 +23,7 @@ from scipy import signal
 from .diagnostics import atomic_json
 from .hardware import RTLBackend, gain_value
 from .platforms import WindowsJob
+from .receiver_health import ReceiverHealth
 
 IQ_DELIVERY_TIMEOUT_S = 5.
 
@@ -163,6 +164,7 @@ class LiveMonitor:
         self.evidence=None; self.started=None; self.metrics={}; self.decode_thread=None
         self.optimize_thread=None; self.cancel_optimize=threading.Event(); self.optimization=None
         self.last_decode=0
+        self.health=ReceiverHealth(timeout=IQ_DELIVERY_TIMEOUT_S)
 
     def status(self, include_waterfall=True, since=None):
         with self.mutex:
@@ -172,6 +174,11 @@ class LiveMonitor:
                 waterfall=copy.deepcopy([row for row in self.rows if since is None or row['sequence']>since]) if include_waterfall else [],
                 waterfall_delta=since is not None,metrics=dict(self.metrics),
                 evidence=copy.deepcopy(self.evidence),optimization=copy.deepcopy(self.optimization),
+                acquisition_health=self.health.snapshot(),
+                audio_health=dict(server_buffer_s=sum(len(p[1]) for p in self.audio)/96000,
+                    sample_delivery=self.health.snapshot()['sample_delivery_verified'],
+                    dsp_overruns=self.metrics.get('continuity',{}).get('dsp_overruns',0),
+                    silence_reason=self.metrics.get('silence_reason'),browser_playback='CLIENT_REPORTED_ONLY'),
                 calibration='User PPM correction; calibration accuracy unverified',audio_rate=48000)
 
     def heartbeat(self):
@@ -188,12 +195,15 @@ class LiveMonitor:
                 else:
                     try: os.killpg(p.pid,os_signal.SIGKILL)
                     except ProcessLookupError: pass
-        if self.thread and self.thread is not threading.current_thread():
-            self.thread.join(8)
-            if self.thread.is_alive(): raise RuntimeError('Live receiver shutdown incomplete')
+        thread=self.thread
+        if thread and thread is not threading.current_thread():
+            thread.join(8)
+            if thread.is_alive(): raise RuntimeError('Live receiver shutdown incomplete')
         with self.mutex:
+            if self.thread is not thread:return
             self.thread=None; self.audio.clear(); self.iq.clear()
             if self.state!='failed': self.state='stopped'
+            self.health.stop(preserve_error=self.state=='failed')
 
     def start(self, params, signal_id=None):
         selected=settings(params,self.selected); executable=self.backend.tool('rtl_sdr')
@@ -202,6 +212,7 @@ class LiveMonitor:
             self.selected=selected; self.signal_id=signal_id if signal_id is not None else self.signal_id
             self.epoch+=1; self.rows.clear(); self.audio.clear(); self.iq.clear()
             self.evidence=None; self.metrics={}; self.error=None; self.state='starting'
+            self.health.reset();self.health.timeout=IQ_DELIVERY_TIMEOUT_S
             self.last_decode=time.monotonic()-18
             if signal_id is not None or self.started is None:
                 self.started=datetime.now(timezone.utc).isoformat()
@@ -209,7 +220,7 @@ class LiveMonitor:
             self._stop.clear(); self._ready.clear()
             self.thread=threading.Thread(target=self._run,args=(executable,),daemon=True,name='rf-atlas-monitor')
             self.thread.start()
-        if not self._ready.wait(8) or self.error:
+        if not self._ready.wait(2*IQ_DELIVERY_TIMEOUT_S+5) or self.error:
             self.stop(); raise RuntimeError('Continuous receiver initialization failed')
         return self.status()
 
@@ -229,6 +240,21 @@ class LiveMonitor:
             return (b''.join(p[1] for p in packets),packets[-1][0] if packets else self.sequence,self.epoch)
 
     def _run(self, executable):
+        # One bounded restart, only after _run_once has reaped its owned child
+        # and released the receiver lock. Starting a process proves no recovery.
+        try:
+            while not self._stop.is_set():
+                self.error=None;self.health.opening()
+                self._run_once(executable)
+                if self._stop.is_set() or self.state!='failed':break
+                delay=self.health.recovery_delay()
+                if delay is None:break
+                self.state='recovering'
+                if self._stop.wait(delay):break
+        finally:
+            self._ready.set()
+
+    def _run_once(self, executable):
         try:
             with self._receiver_session():
                 s=dict(self.selected); rate=s['sample_rate']; count=rate//10
@@ -243,6 +269,7 @@ class LiveMonitor:
                         creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
                     if self.job: self.job.assign(self.process)
                     p=self.process
+                self.health.opened()
                 diagnostics=deque(maxlen=32)
                 def drain():
                     for line in iter(p.stderr.readline,b''):
@@ -272,6 +299,7 @@ class LiveMonitor:
                                 continuity['maximum_delivery_interval_s']=max(continuity['maximum_delivery_interval_s'],interval)
                                 if interval>.15:continuity['delivery_gaps']+=1
                             previous=received;continuity['acquisition_blocks']+=1
+                            self.health.delivery(len(pending),rate,blocks_in.qsize())
                             offer((bytes(pending),received));pending=bytearray()
                     finally:offer(None)
                 acquisition_reader=threading.Thread(target=acquire_blocks,daemon=True,name='rf-atlas-iq-reader')
@@ -282,6 +310,7 @@ class LiveMonitor:
                     try:packet=blocks_in.get(timeout=1)
                     except queue.Empty:
                         if time.monotonic()-last_delivery>IQ_DELIVERY_TIMEOUT_S:
+                            self.health.failed(timeout=True)
                             self.error='Receiver stopped delivering I/Q; check the existing receiver connection.'
                             raise RuntimeError('Receiver sample delivery timed out')
                         continue
@@ -331,6 +360,7 @@ class LiveMonitor:
         except Exception:
             if not self._stop.is_set():
                 self.state='failed'
+                if self.health.snapshot()['state']!='STALLED':self.health.failed()
                 self.error=self.error or 'Live receiver failed; check connection and compatible settings.'
         finally:
             with self.mutex:
@@ -346,8 +376,8 @@ class LiveMonitor:
                     if 'acquisition_reader' in locals():acquisition_reader.join(1)
                     p.stdout.close(); p.stderr.close()
                 self.process=None; self.audio.clear(); self.iq.clear()
+                self.health.cleanup()
                 if self.state!='failed': self.state='stopped'
-            self._ready.set()
 
     @contextmanager
     def _receiver_session(self):

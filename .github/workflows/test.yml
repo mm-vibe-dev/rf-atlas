@@ -37,6 +37,11 @@ jobs:
         run: |
           RF_ATLAS_HOME="$RUNNER_TEMP/rf-atlas-ai" python -m rfatlas ai-train --max-seconds 300
           python -c "from rfatlas.training import references; from rfatlas.recognition import classify; from rfatlas.ai import infer; from pathlib import Path; import os; c,x=next(references('validation')); r=infer(classify(x,c['sample_rate']),{'sample_rate':c['sample_rate']},Path(os.environ['RUNNER_TEMP'])/'rf-atlas-ai/runtime/models/ai-model.json'); assert r['status']=='COMPLETE' and not r['protocol_verified']"
+      - name: Bounded nonlinear CPU model training smoke
+        shell: bash
+        run: |
+          RF_ATLAS_HOME="$RUNNER_TEMP/rf-atlas-nonlinear" python -m rfatlas ai-train --model-kind nonlinear --max-seconds 300
+          python -c "from rfatlas.ai import load_model,NONLINEAR_VERSION; from pathlib import Path; import os; m,_=load_model(Path(os.environ['RUNNER_TEMP'])/'rf-atlas-nonlinear/runtime/models/ai-model.json'); assert m['algorithm']==NONLINEAR_VERSION"
       - name: Grouped synthetic DSP and AI holdout comparison
         shell: bash
         run: python tools/benchmark_release19.py --model "$RUNNER_TEMP/rf-atlas-ai/runtime/models/ai-model.json" --output "$RUNNER_TEMP/rf-atlas-ai/holdout.json"

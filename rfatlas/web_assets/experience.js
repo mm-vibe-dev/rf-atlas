@@ -37,9 +37,18 @@
   const messages=disclosure('Validated message metadata',[]),list=document.createElement('div');
   const entries=data.messages||[];
   if(!entries.length)list.textContent='No retained validated message metadata. Bit candidates and failed CRC frames are not messages.';
-  for(const entry of entries.slice(0,64)){const row=document.createElement('p');row.textContent=`${entry.protocol} · ${entry.status} · ${entry.frame_length??'?'} bytes · ${entry.fec}`;list.append(row);if(Object.keys(entry.fields||{}).length){const fields=document.createElement('pre');fields.textContent=JSON.stringify(entry.fields,null,2);list.append(fields);}}
+  for(const entry of entries.slice(0,64)){const row=document.createElement('p');row.textContent=`${entry.protocol} · ${entry.status} · ${entry.frame_length??'?'} bytes · ${entry.fec}`;list.append(row);if(Object.keys(entry.fields||{}).length){const fields=document.createElement('dl');for(const [key,value] of Object.entries(entry.fields).slice(0,32)){const term=document.createElement('dt'),definition=document.createElement('dd');term.textContent=key.replaceAll('_',' ');definition.textContent=String(value);fields.append(term,definition);}list.append(fields);}else{const withheld=document.createElement('p');withheld.textContent='Fields withheld or unavailable under retention preferences.';list.append(withheld);}const raw=disclosure('Verified frame and provenance',[]),pre=document.createElement('pre');pre.textContent=JSON.stringify(entry,null,2);raw.append(pre);list.append(raw);}
   messages.append(list);advanced.before(messages);
   if(data.ml_analysis)jsonSection(advanced,'Optional CPU AI hypothesis (uncalibrated)',data.ml_analysis,false);
+  for(const candidate of (data.demodulation_candidates||[]).slice(0,1)){
+   const bits=disclosure('Bit recovery candidate · framing unverified',[]),summary=document.createElement('p');
+   summary.textContent=`${candidate.modulation||'UNKNOWN'} · symbol rate ${candidate.requested_symbol_rate_hz??'?'} baud (${candidate.symbol_rate_basis||'unverified'}) · timing ${candidate.timing_quality||'unverified'} · polarity and phase ${candidate.polarity_and_phase_ambiguity||'unresolved'}`;bits.append(summary);
+   const recovered=candidate.recovered_bits;
+   if(recovered){const pre=document.createElement('pre');pre.textContent='Candidate bits (first 128): '+(recovered.hard_bits||[]).slice(0,128).join('');bits.append(pre);
+    const values=(recovered.signed_relative_margins||[]).slice(0,256),canvas=document.createElement('canvas');canvas.width=640;canvas.height=150;canvas.style.maxWidth='100%';canvas.setAttribute('aria-label','Signed relative bit distance margins; not calibrated log likelihoods');canvas.setAttribute('role','img');bits.append(canvas);const ctx=canvas.getContext('2d');ctx.strokeStyle='#79899e';ctx.beginPath();ctx.moveTo(0,75);ctx.lineTo(640,75);ctx.stroke();ctx.strokeStyle='#32c5d2';ctx.beginPath();values.forEach((v,i)=>{const x=i*640/Math.max(1,values.length-1),y=75-Number(v)*65;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+   }else{const withheld=document.createElement('p');withheld.textContent='Bit arrays withheld or unavailable. Frame retention must be explicitly enabled for future results.';bits.append(withheld);}
+   jsonSection(bits,'Demodulator settings and provenance',candidate,false);advanced.append(bits);
+  }
   const plots=el('plots');if(plots.children.length)plots.replaceChildren(disclosure('Retained diagnostic plots',[...plots.children]));
  };
 })();

@@ -169,12 +169,15 @@ def main():
     sub.add_parser('list');sub.add_parser('export')
     ai_train=sub.add_parser('ai-train',help='Train an original bounded synthetic CPU model locally')
     ai_train.add_argument('--max-seconds',type=float,default=300)
+    ai_train.add_argument('--model-kind',choices=['ridge','nonlinear'],default='ridge')
     ai_infer=sub.add_parser('ai-infer',help='Optional RF model inference on managed recording IQ')
     ai_infer.add_argument('recording',type=Path);ai_infer.add_argument('--metadata',type=Path)
     demod=sub.add_parser('demodulate',help='Diagnostic bit candidates; never protocol verification')
     demod.add_argument('recording',type=Path);demod.add_argument('--metadata',type=Path)
-    demod.add_argument('--mode',choices=['OOK','2FSK','4FSK','BPSK','QPSK'],required=True)
+    from .demodulation import MODES
+    demod.add_argument('--mode',choices=MODES,required=True)
     demod.add_argument('--baud',type=float,required=True);demod.add_argument('--offset-hz',type=float,default=0)
+    demod.add_argument('--baud-tolerance-ppm',type=float,default=0)
     analytics_parser=sub.add_parser('analytics',help='Optional detached local analytics; SQLite remains operational')
     analytics_sub=analytics_parser.add_subparsers(dest='analytics_action',required=True)
     snapshot_parser=analytics_sub.add_parser('snapshot');snapshot_parser.add_argument('destination',type=Path)
@@ -268,7 +271,7 @@ def main():
     try:
         if args.cmd=='ai-train':
             from .training import train
-            print(json.dumps(train(ROOT/'runtime/models/ai-model.json',args.max_seconds),indent=2))
+            print(json.dumps(train(ROOT/'runtime/models/ai-model.json',args.max_seconds,args.model_kind),indent=2))
         elif args.cmd in ('ai-infer','demodulate'):
             from .iq import read_recording,analyze_samples
             samples,meta=read_recording(args.recording,args.metadata,CONFIG.max_capture_bytes)
@@ -277,7 +280,7 @@ def main():
                 result=infer(analyze_samples(samples,meta),meta,ROOT/'runtime/models/ai-model.json')
             else:
                 from .demodulation import demodulate
-                result=demodulate(samples[:4000000],meta['sample_rate'],args.mode,args.baud,frequency_offset_hz=args.offset_hz)
+                result=demodulate(samples[:4000000],meta['sample_rate'],args.mode,args.baud,frequency_offset_hz=args.offset_hz,baud_tolerance_ppm=args.baud_tolerance_ppm)
             print(json.dumps(result,indent=2,allow_nan=False))
         elif args.cmd=='discovery-report':
             from .performance import discovery_report
