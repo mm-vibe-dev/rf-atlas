@@ -9,6 +9,8 @@
 - Supervise bounded live validation independently of the launching terminal,
   with process identities, heartbeat reconciliation, cancellation and exit reports.
 - Use synchronous finite counts for the floating FFT survey fallback as well.
+- Test explicit refusal when a managed Windows job denies independent launch;
+  preserve the no-fallback rule and real lifecycle tests on capable hosts.
 
 - Record a completed two-hour Windows WFM run, verified live RDS and local
   Explore/capture/replay validation; broader field and ML limits remain explicit.
