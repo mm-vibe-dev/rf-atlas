@@ -1,39 +1,17 @@
-# RF Atlas 2.0.0rc1
+# RF Atlas 2.0.0rc2
 
-**Experimental prerelease — stable 2.0 gates are not met.**
+**Experimental prerelease. Stable 2.0 gates are not met.**
 
-Delivery-based health now distinguishes opened hardware from fresh samples,
-revokes stale status and allows one bounded monitor restart after owned-child
-cleanup. Acquisition/audio diagnostics are integrated into the existing monitor.
-Concurrent stop and inherited healthy-status races are fixed.
+Finite recording, doctor and floating-FFT survey fallback now use synchronous count-limited acquisition. The installed receiver utility could otherwise stream past the requested count. Exact sample counts remain mandatory. Direct links open the existing live monitor correctly.
 
-Digital diagnostics add signed relative bit margins, timing/provenance records,
-bounded clock search and selected noncoherent GFSK/GMSK fixture paths. APRS
-numeric telemetry parsing requires valid AX.25 structure and FCS and excludes
-comments and arbitrary text. New AX.25/APRS and RDS tests exercise IQ through
-integrity checks to structured message fields. DMR FEC still requires CRC.
+A bounded validation runner now survives its launching terminal exiting, identifies its processes by creation identity, records heartbeats and exit results, supports cancellation and enforces deadlines with owned-child cleanup. It changes no service, driver, DLL, USB passthrough or VM setting. A reboot or physical disconnection can still interrupt it.
 
-An optional original nonlinear CPU model improved a frozen synthetic holdout
-from 60.65% to 80.09% family accuracy with unchanged rejection gates. It abstained
-on all 17 historical RF references. DSP remains the default and AI remains off.
-The original ridge model is preserved and compatible. Optimized structural Welch
-processing matches SciPy and fixes the observed incomplete-feature deadline
-rejections, but real RF generalization remains unmet.
+Fresh Windows RF validation passed: 21 synchronization/CRC-validated RDS groups from the live monitor and 35 from a bounded retained capture. A real Explore detection, trusted application-API capture, privacy-filtered storage, browser replay diagnostics, offline reanalysis and catalog reopen passed. This is a combined browser/API workflow, not an all-browser capture feature.
 
-Earlier Windows VM probes returned zero data through standalone, wrapper,
-managed-monitor and scheduled-spectrum paths. The latest bounded recheck reports
-“No supported devices found” and again delivers zero bytes. Root cause is unestablished; no
-driver, DLL, USB or VM changes were made. Physical endurance, fresh live protocol
-reception and live listening remain blocked. Synthetic fixtures and hosted CI
-cannot establish receiver recovery.
+A separate WFM run completed 7,200.603 seconds with 14,747,238,400 delivered CU8 bytes at nominal 1.024 MS/s. There were zero timeouts, stalls, restarts, reported dropped IQ blocks or DSP overruns. Two host delivery gaps reached at most 209.296 ms. All measured polls had fresh delivery and non-silent PCM. The receiver lock, owned processes and local dashboard were independently confirmed released after completion.
 
-Explore, Signals and Settings remain the main navigation. Message fields and
-advanced bit diagnostics stay within signal detail. Retention defaults remain
-off. Windows scripts add desktop/Start menu shortcut lifecycle handling and the
-UTF-8 manifest download fix. Private runtime files and immutable 1.9 assets are
-preserved. No PyPI availability is claimed.
+This evidence covers one receiver setup. A short preview was user-confirmed as intelligible station audio; full-run speaker playback and all analog modes are not claimed. Broader field validation and useful independent real-RF ML generalization remain incomplete. DSP stays the default and AI stays off. The historical ML reference remains a regression set, with no threshold relaxation or field-model promotion.
 
-See [measured scope](https://github.com/mm-vibe-dev/rf-atlas/blob/main/docs/discovery-2.0.md)
-and [documentation](https://mm-vibe-dev.github.io/rf-atlas/). Validate every download
-against this release's SHA256SUMS. No private RF, database, local model weights,
-credentials or private development ancestry are included.
+Private recordings, identifiers, catalog data, model weights, hardware configuration and raw diagnostic logs are excluded from publication. Frame and identifier retention remain off by default. Existing rc1 and older release tags and artifacts are immutable. No stable release or PyPI availability is claimed.
+
+See [measured scope](docs/discovery-2.0.md) and [validation runner](docs/receiver-validation.md).

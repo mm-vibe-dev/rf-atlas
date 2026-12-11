@@ -1,15 +1,18 @@
-# RF Atlas 2.0.0rc1: measured scope
+# RF Atlas 2.0.0rc2: measured scope
 
-RF Atlas by **mm-vibe-dev** — **Explore the spectrum. Understand the signals.**
+This is an experimental prerelease. Stable 2.0 gates are not met.
 
-This is an experimental prerelease. Stable 2.0 gates are not met. A Windows VM
-receiver previously enumerated and configured, but standalone serial-selected 250 kS/s,
-index-selected 1.024 MS/s, managed monitoring and scheduled spectrum acquisition
-delivered zero data. The managed monitor exhausted one restart and released its
-owned processes and receiver lock. The latest bounded receiver recheck reports “No supported devices found”; both
-finite attempts deliver zero bytes. The root cause is not established. No driver,
-DLL, USB, VM, EEPROM or host configuration was changed. Two-hour endurance, fresh
-RF campaign and real live listening were consequently not performed.
+## Receiver recovery evidence
+
+The earlier rc1 receiver-unavailable and zero-sample results remain historical evidence. After a physical reconnection restored visibility, actual samples were received using the existing utilities and application. The installed native tool could stream past a finite `-n` count in asynchronous mode; finite recording, doctor and floating-FFT fallback acquisition now request synchronous reads and validate the exact byte count. No driver, DLL, USB passthrough or VM settings were changed.
+
+A Windows VM WFM validation completed 7,200.603 seconds at nominal 1.024 MS/s, delivering 14,747,238,400 CU8 bytes. All 7,168 measured polls had fresh delivery and non-silent server PCM. There were zero timeouts, stalls, recovery attempts, reported dropped IQ blocks or DSP overruns. Two host delivery gaps occurred, maximum 209.296 ms; CU8 has no hardware timestamps. The worker and supervisor exited, the receiver lock was independently reacquired, no native acquisition process remained, and the validation dashboard closed. Maximum worker RSS was 137.83 MiB; mean process CPU was 21.70% on this VM.
+
+Separate fresh-RF checks validated 21 RDS groups from the live monitor buffer and 35 groups from a bounded retained capture, requiring synchronization and CRC. A narrow Explore scan produced a real detection; application-API capture, privacy-filtered persistence, browser replay diagnostics, offline reanalysis and catalog reopen passed. The original catalog and recording checksum were preserved. These are one reception setup, not an independent multi-emitter benchmark. Private RF, identifiers, frequencies, device serials, configuration and raw logs are not distributed.
+
+The user confirmed a short preview as intelligible station audio. This does not establish uninterrupted speaker/browser playback for the full run or live reception of every analog mode. AM, NFM, USB, LSB and CW retain their fixture validation; broader field, retuning and cancellation campaigns remain useful. Optional ML real-world generalization remains unmet.
+
+The new [bounded validation runner](receiver-validation.md) records process identities, fresh heartbeats, worker exits and final cleanup. On Windows its independent guardian leaves the launching terminal's job; an owned child job retains cleanup. Earlier incomplete runs remain incomplete, including a Windows Update reboot and a separate unexplained worker disappearance. They are never summed into a continuous pass. The new successful run is separate evidence, not proof that every earlier cause was fixed. It cannot survive a reboot or physical USB interruption.
 
 ## Delivery and audio health
 
@@ -146,5 +149,6 @@ documentation and checksummed packages are eligible for publication through
 the separate public Git history. Private captures, metadata, databases, model
 files and local development ancestry are excluded.
 
-Stable release remains blocked on actual sample delivery, physical endurance,
-live audio and stronger independently labeled RF generalization evidence.
+Stable release remains blocked on stronger independently labeled RF generalization
+evidence and broader field/playback validation. The measured WFM sample-delivery
+and two-hour endurance gates above have passed.

@@ -64,9 +64,9 @@ preferences affects future results; it does not erase already retained data.
 
 ## Checksummed 2.0 prerelease installation
 
-Download the Windows scripts and wheel from the 2.0.0rc1 prerelease and compare
+Download the Windows scripts and wheel from the 2.0.0rc2 prerelease and compare
 both with its SHA256SUMS. The scripts also support automatic wheel retrieval.
-For a local wheel, pass `-Wheel`, `-Sha256`, `-Version 2.0.0rc1` and optionally
+For a local wheel, pass `-Wheel`, `-Sha256`, `-Version 2.0.0rc2` and optionally
 `-Shortcuts` to install.ps1. Desktop and Start menu shortcuts are created only
 when they do not belong to another installation. Upgrade/repair accept the same
 shortcut switch. Uninstall removes only shortcuts targeting that marked app

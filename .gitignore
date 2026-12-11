@@ -104,3 +104,4 @@ tools/*
 !tools/benchmark_release20.py
 
 !docs/discovery-2.0.md
+!docs/receiver-validation.md

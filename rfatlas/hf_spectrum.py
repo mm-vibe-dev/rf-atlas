@@ -54,7 +54,7 @@ def acquire(backend, path, low, high, bin_hz, duration, gain):
             while remaining>0:
                 chunk=min(8,remaining);count=round(rate*(chunk+.3))
                 _, stderr = backend.run([backend.tool('rtl_sdr'), '-d', backend.selector,
-                    '-f', str(center), '-s', str(rate), '-g', str(gain), '-n', str(count), str(raw)],
+                    '-f', str(center), '-s', str(rate), '-g', str(gain), '-S', '-n', str(count), str(raw)],
                     chunk+20, path.with_suffix(f'.hf{index}-{chunk_index}.command.json'))
                 diagnostics.append(stderr)
                 data=np.fromfile(raw,dtype=np.uint8)

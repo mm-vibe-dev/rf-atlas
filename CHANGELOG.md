@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0rc2 — receiver recovery prerelease
+
+- Use synchronous, count-limited reads for finite recording and doctor probes;
+  the installed native tool can continue past `-n` in asynchronous mode.
+- Require the doctor's exact requested byte count before passing its probe.
+- Preserve direct links to the live monitor when opening the application.
+- Supervise bounded live validation independently of the launching terminal,
+  with process identities, heartbeat reconciliation, cancellation and exit reports.
+- Use synchronous finite counts for the floating FFT survey fallback as well.
+
+- Record a completed two-hour Windows WFM run, verified live RDS and local
+  Explore/capture/replay validation; broader field and ML limits remain explicit.
+
 ## 2.0.0rc1 — experimental prerelease
 
 - Add delivery-based receiver health, stale-data rejection, one bounded monitor

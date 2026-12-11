@@ -47,3 +47,5 @@ recursive-include website *.html *.css
 recursive-include .github *.yml *.md
 
 include CHANGELOG.md docs/discovery-2.0.md
+
+include docs/receiver-validation.md

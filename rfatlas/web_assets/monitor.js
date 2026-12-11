@@ -72,4 +72,5 @@
  setInterval(()=>{if(!panel.hidden&&Number(el('monitor-fps').value)===2)poll();},500);
  window.addEventListener('pagehide',stopAudio);
  window.rfAtlasMonitor={status:()=>({listening,played,underruns,dropped,playback_gap_s:playbackClock.gapSeconds,discarded_pcm_s:playbackClock.discardedSeconds,target_delay_s:playbackClock.target,transport_dropped_blocks:transportDropped,fetch_ms_max:Math.max(0,...fetchLatencies),fetch_ms_mean:fetchLatencies.length?fetchLatencies.reduce((a,b)=>a+b,0)/fetchLatencies.length:0,queued_s:audio?nextAudio-audio.currentTime:0,context:audio?.state,output_latency_s:audio?(audio.outputLatency||audio.baseLatency||0):null}),stopAudio};
+ if(location.hash==='#monitor')window.rfAtlasRadio.navigate('monitor');
 })();

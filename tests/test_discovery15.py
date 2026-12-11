@@ -238,6 +238,7 @@ class Protocol15Tests(unittest.TestCase):
             def __init__(self,pattern):self.pattern=pattern;self.counts=[];self.paths=[]
             def tool(self,name):return name
             def run(self,args,timeout,diagnostic):
+                if '-S' not in args:raise AssertionError('Finite FFT acquisition requires synchronous sample counts')
                 count=int(args[args.index('-n')+1]);path=Path(args[-1])
                 path.write_bytes((self.pattern*((count*2+len(self.pattern)-1)//len(self.pattern)))[:count*2])
                 self.counts.append(count);self.paths.append(path)

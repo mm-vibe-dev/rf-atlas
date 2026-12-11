@@ -4,13 +4,13 @@
 
 RF Atlas by **mm-vibe-dev** is a Windows-first, local, receive-only spectrum inventory and I/Q investigation application for one RTL-SDR receiver. Python 3.11+ and Ubuntu software compatibility are supported. Core operation needs no cloud account or paid API.
 
-**2.0.0rc1 is an experimental prerelease.** Earlier Windows probes opened but returned zero samples; the latest check reports no supported receiver; recovery, new live protocol reception and endurance are unverified. DSP remains the default. The optional synthetic-trained CPU model performed poorly on the narrow historical RF reference and is not promoted over DSP. See [measured scope and limitations](docs/discovery-2.0.md).
+**2.0.0rc2 is an experimental prerelease.** Windows receiver recovery now has fresh sample-delivery evidence, verified live RDS, an Explore-to-replay check and a completed two-hour WFM run with clean receiver release. These checks cover one receiver and reception setup. DSP remains the default; optional ML field generalization remains unmet. See [measured scope and limitations](docs/discovery-2.0.md).
 
 Explore, Signals and Settings provide bounded discovery, a private inventory, Tune & Monitor, retained-IQ Signal Lab plots and advanced investigation. Protocol verification requires actual synchronization/framing and integrity checks. Model predictions, frequency allocations and bit candidates are hypotheses. Frame and identifier retention default off. RF Atlas does not transmit, decrypt protected traffic, replace USB drivers or infer physical transmitter identity from a frequency.
 
 ## Install the experimental prerelease
 
-Download the wheel, Windows scripts and SHA256SUMS from the [2.0.0rc1 prerelease](https://github.com/mm-vibe-dev/rf-atlas/releases/tag/v2.0.0rc1). Verify the wheel or archive SHA256 against that manifest before installation. Read the [live documentation](https://mm-vibe-dev.github.io/rf-atlas/). No PyPI availability is claimed.
+Download the wheel, Windows scripts and SHA256SUMS from the [2.0.0rc2 prerelease](https://github.com/mm-vibe-dev/rf-atlas/releases/tag/v2.0.0rc2). Verify the wheel or archive SHA256 against that manifest before installation. Read the [live documentation](https://mm-vibe-dev.github.io/rf-atlas/). No PyPI availability is claimed.
 
 ```text
 python -m venv .venv

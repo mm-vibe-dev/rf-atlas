@@ -116,7 +116,9 @@ def record(config,backend,frequency_hz,sample_rate,duration,gain,offset=25000,an
         raise ValueError('Unknown signal ID; capture was not started')
     folder=config.root/'data/captures';folder.mkdir(parents=True,exist_ok=True)
     capture_id=str(uuid.uuid4());path=folder/f'{capture_id}.cu8';partial=path.with_suffix('.partial.cu8')
-    args=[backend.tool('rtl_sdr'),'-d',backend.selector,'-f',str(center),'-s',str(sample_rate),'-g',gain,'-n',str(count),partial]
+    # The installed Blog build can keep streaming past -n in asynchronous
+    # mode. Synchronous finite reads honor the count; exact size is still gated.
+    args=[backend.tool('rtl_sdr'),'-d',backend.selector,'-f',str(center),'-s',str(sample_rate),'-g',gain,'-S','-n',str(count),partial]
     with backend.lock():
         used=sum(p.stat().st_size for p in folder.rglob('*') if p.is_file())
         if used+size+16384>config.retention_bytes: raise ValueError('Capture retention budget exhausted; archive evidence manually')

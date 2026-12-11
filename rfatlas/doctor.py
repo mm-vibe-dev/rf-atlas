@@ -41,12 +41,12 @@ def diagnose(config, *, receiver=True):
             # is a recovery attempt, never a demonstrated fix without bytes.
             for attempt in range(2):
                 output=Path(folder)/f'probe-{attempt}.cu8';began=time.monotonic();failure=None
-                try:backend.run([backend.tool('rtl_sdr'),'-d',config.device,'-f','100700000','-s','250000','-g','15.7','-n','50000',str(output)],5)
+                try:backend.run([backend.tool('rtl_sdr'),'-d',config.device,'-f','100700000','-s','250000','-g','15.7','-S','-n','50000',str(output)],5)
                 except Exception as error:failure=type(error).__name__
                 size=output.stat().st_size if output.exists() else 0
                 attempts.append(dict(attempt=attempt+1,bytes=size,elapsed_s=time.monotonic()-began,error_class=failure))
-                if size>=100000 and size%2==0 and failure is None:break
-        passed=attempts[-1]['bytes']>=100000 and attempts[-1]['bytes']%2==0 and attempts[-1]['error_class'] is None
+                if size==100000 and failure is None:break
+        passed=attempts[-1]['bytes']==100000 and attempts[-1]['error_class'] is None
         report['receiver']=dict(status='SAMPLES_VERIFIED' if passed else 'SAMPLE_DELIVERY_FAILED',
             sample_delivery_verified=passed,restart_recovery_verified=passed and len(attempts)>1,attempts=attempts,
             root_cause='NOT_ESTABLISHED' if not passed else 'NOT_DIAGNOSED',
